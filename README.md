@@ -42,6 +42,7 @@ cd erp-backend
 ```bash
 npm install
 ```
+
 ### 3. Настройте базу данных в MySQL
 
 - Убедитесь, что MySQL запущен и доступен с учётной записью:
@@ -53,6 +54,7 @@ npm install
 ```sql
 CREATE DATABASE erp_aero;
 ```
+
 
 ### 4. Подключение переменных окружения
 
@@ -67,24 +69,75 @@ CREATE DATABASE erp_aero;
 
 
 ### 5. Запустите сервер
-
 ```bash
 npm run dev
 ```
 
-Сервер будет доступен на http://localhost:3000
+Сервер будет доступен на `http://localhost:3000`.
 
-### 🧪 Примеры запросов
+## 🧪 Примеры запросов
 
-Регистрация
-Вход
-Загрузка файла
-Список файлов
-Информация о пользователе
-Выход (отзыв текущего refresh-токена)
-### 5. Запустите сервер
-### 5. Запустите сервер
+### Регистрация
+```bash
+curl -X POST http://localhost:3000/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"123456"}'
+```
+
+### Вход
+```bash
+curl -X POST http://localhost:3000/auth/signin \
+  -H "Content-Type: application/json" \
+  -d '{"id":"user@example.com","password":"123456"}'
+```
+
+### Загрузка файла
+```bash
+curl -X POST http://localhost:3000/file/upload \
+  -H "Authorization: Bearer <accessToken>" \
+  -F "file=@test.txt"
+```
+
+### Список файлов
+```bash
+curl -H "Authorization: Bearer <accessToken>" \
+  "http://localhost:3000/file/list?page=1&list_size=10"
+```
+
+### Информация о пользователе
+```bash
+curl -H "Authorization: Bearer <accessToken>" \
+  http://localhost:3000/auth/info
+```
+
+### Выход (отзыв текущего refresh-токена)
+```bash
+curl -X GET "http://localhost:3000/auth/logout?refresh_token=<refreshToken>" \
+  -H "Authorization: Bearer <accessToken>"
+```
+
+## 📁 Структура проекта
+
+erp-backend/
+├── config/             # Конфигурация (БД, JWT)
+├── src/
+│   ├── auth/           # Модуль авторизации
+│   ├── file/           # Модуль работы с файлами
+│   ├── app.js          # Express-приложение
+│   └── server.js       # Запуск сервера
+├── uploads/            # Локальное хранилище файлов
+├── .env.example        # Пример переменных окружения
+└── README.md           # Этот файл
 
 
+## ⚠️ Важно
 
+- Время жизни токенов: **access = 10 минут**, **refresh = 7 дней**.
+- При `/logout` **отзывается только один refresh-токен** — другие устройства пользователя продолжают работать.
+- Файлы хранятся локально в папке `uploads/`.
+- CORS разрешён со всех доменов.
+- В проекте **не используется** внешняя авторизация или облачные сервисы — только локальный запуск.
 
+## 📬 Контакты
+Разработано: romanjo
+Срок выполнения: 3 дня

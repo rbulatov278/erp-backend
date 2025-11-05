@@ -1,79 +1,95 @@
-# ERP.AERO — Тестовое задание для Node.js Developer
+# ERP.AERO — Тестовое задание
 
-REST API сервис для управления пользователями и файлами с поддержкой JWT-аутентификации и многопользовательских сессий.
+REST API-сервис для управления пользователями и файлами с поддержкой JWT-аутентификации и многопользовательских сессий.
 
 ## ✅ Функционал
 
-- **Авторизация**:
-  - Регистрация (`/auth/signup`)
-  - Вход (`/auth/signin`)
-  - Обновление токена (`/auth/signin/new_token`)
-  - Информация о пользователе (`/auth/info`)
-  - Выход с одного устройства (`/auth/logout`)
-- **Файловый сервис** (требует JWT):
-  - Загрузка (`POST /file/upload`)
-  - Список с пагинацией (`GET /file/list?page=1&list_size=10`)
-  - Просмотр метаданных (`GET /file/:id`)
-  - Скачивание (`GET /file/download/:id`)
-  - Удаление (`DELETE /file/delete/:id`)
-  - Обновление (`PUT /file/update/:id`)
-- **Безопасность**:
-  - JWT (10 мин) + Refresh Token (7 дней)
-  - Отзыв только текущего Refresh Token при `/logout`
-  - Поддержка нескольких активных сессий
-  - Защита всех `/file/*` и `/info` роутов
-- **CORS**: разрешён с любого домена
+### 🔐 Авторизация
+- Регистрация — `POST /auth/signup`
+- Вход — `POST /auth/signin`
+- Обновление токена — `POST /auth/signin/new_token`
+- Информация о пользователе — `GET /auth/info`
+- Выход с одного устройства — `GET /auth/logout`
 
-## 🛠 Требования
+### 📁 Файловый сервис (требует валидный JWT)
+- Загрузка файла — `POST /file/upload`
+- Список файлов с пагинацией — `GET /file/list?page=1&list_size=10`
+- Просмотр метаданных — `GET /file/:id`
+- Скачивание файла — `GET /file/download/:id`
+- Удаление файла — `DELETE /file/delete/:id`
+- Обновление описания — `PUT /file/update/:id`
 
-- Node.js ≥ 18
-- MySQL 5.7+
-- npm
+### 🛡️ Безопасность
+- Access Token: **10 минут**, Refresh Token: **7 дней**
+- При `/logout` отзывается **только один** refresh-токен (остальные сессии остаются активными)
+- Все `/file/*` и `/auth/info` защищены авторизацией
+- CORS разрешён со **всех доменов**
 
-## 🚀 Запуск проекта
+## 🐳 Запуск через Docker Compose (рекомендуется)
 
-### 1. Клонируйте репозиторий
+Проект полностью контейнеризован. Для запуска **не нужны** Node.js, npm или MySQL на хосте.
+
+### Требования
+- [Docker](https://www.docker.com/) и [Docker Compose](https://docs.docker.com/compose/) установлены
+
+### Запуск
 ```bash
-git https://github.com/rbulatov278/erp-backend.git
+git clone https://github.com/rbulatov278/erp-backend.git
 cd erp-backend
+npm run docker:dev
 ```
 
-### 2. Установите зависимости
+Или напрямую:
 ```bash
+docker-compose up --build
+```
+
+- База данных (`MySQL 8.0`) и приложение поднимаются автоматически.
+- БД `erp_aero` создаётся при первом запуске.
+- Файлы сохраняются в локальной папке `./uploads`.
+- Сервер будет доступен на **http://localhost:3000**.
+
+> При таком запуске **файл `.env` не требуется** — все переменные заданы в `docker-compose.yml`.
+
+## 🛠 Альтернативный запуск (локально)
+
+Если вы предпочитаете запускать приложение напрямую:
+
+### Требования
+- Node.js **≥ 18**
+- MySQL **5.7+**
+- npm
+
+### Настройка
+```bash
+git clone https://github.com/rbulatov278/erp-backend.git
+cd erp-backend
 npm install
 ```
 
-### 3. Настройте базу данных в MySQL
-
-- Убедитесь, что MySQL запущен и доступен с учётной записью:
-
-- Пользователь: root
-- Пароль: MyRootPass123!
-  Создайте базу данных:
-
+Создайте базу данных в MySQL:
 ```sql
 CREATE DATABASE erp_aero;
 ```
 
+Создайте `.env`:
+```bash
+cp .env.example .env
+```
 
-### 4. Подключение переменных окружения
+И укажите в нём:
+```env
+DB_PASSWORD=MyRootPass123!
+JWT_SECRET=supersecret_jwt_key
+REFRESH_TOKEN_SECRET=supersecret_refresh_key
+```
 
-- Создайте .env
-
-- Скопируйте все данные из файла .env.example и вставьте в .env
-
-- замените поля:
-      DB_PASSWORD=xxx на DB_PASSWORD=MyRootPass123!
-      JWT_SECRET=xxx на JWT_SECRET=supersecret_jwt_key
-      REFRESH_TOKEN_SECRET=xxx на REFRESH_TOKEN_SECRET=supersecret_refresh_key
-
-
-### 5. Запустите сервер
+Запустите сервер:
 ```bash
 npm run dev
 ```
 
-Сервер будет доступен на `http://localhost:3000`.
+Сервер будет доступен по адресу: **http://localhost:3000**
 
 ## 🧪 Примеры запросов
 
@@ -118,6 +134,7 @@ curl -X GET "http://localhost:3000/auth/logout?refresh_token=<refreshToken>" \
 
 ## 📁 Структура проекта
 
+```
 erp-backend/
 ├── config/             # Конфигурация (БД, JWT)
 ├── src/
@@ -125,19 +142,22 @@ erp-backend/
 │   ├── file/           # Модуль работы с файлами
 │   ├── app.js          # Express-приложение
 │   └── server.js       # Запуск сервера
-├── uploads/            # Локальное хранилище файлов
-├── .env.example        # Пример переменных окружения
-└── README.md           # Этот файл
-
+├── uploads/            # Локальное хранилище загруженных файлов
+├── .env.example        # Пример файла переменных окружения
+├── docker-compose.yml  # Конфигурация Docker Compose
+├── Dockerfile          # Инструкции для сборки образа
+└── README.md           # Документация
+```
 
 ## ⚠️ Важно
 
-- Время жизни токенов: **access = 10 минут**, **refresh = 7 дней**.
-- При `/logout` **отзывается только один refresh-токен** — другие устройства пользователя продолжают работать.
-- Файлы хранятся локально в папке `uploads/`.
-- CORS разрешён со всех доменов.
-- В проекте **не используется** внешняя авторизация или облачные сервисы — только локальный запуск.
+- Access Token живёт **10 минут**, Refresh Token — **7 дней**.
+- При вызове `/auth/logout` **отзывается только один refresh-токен** — остальные устройства пользователя остаются авторизованными.
+- Все файлы хранятся локально в папке `uploads/`.
+- CORS разрешён с любого origin.
+- Проект **не использует** внешние сервисы (облако, OAuth и т.п.) — всё работает локально.
 
 ## 📬 Контакты
-Разработано: romanjo
-Срок выполнения: 3 дня
+
+- **Разработано**: romanjo  
+- **Срок выполнения**: 3 дня

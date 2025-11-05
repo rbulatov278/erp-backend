@@ -9,13 +9,13 @@ require('./file/models/File');
 const start = async () => {
   try {
     await sequelize.authenticate();
-    console.log(' Подключение к MySQL успешно');
+    console.log('Подключение к MySQL успешно');
 
     await sequelize.sync({ alter: true });
     console.log('Таблицы синхронизированы');
 
-    app.listen(config.port, () => {
-      console.log(`Сервер запущен на http://localhost:${config.port}`);
+    app.listen(config.port, '0.0.0.0', () => {
+      console.log(`Сервер запущен на порту ${config.port}`);
     });
   } catch (error) {
     console.error('Ошибка при запуске:', error.message);

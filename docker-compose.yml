@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: erp-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: MyRootPass123!
+      MYSQL_DATABASE: erp_aero
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "--password=MyRootPass123!"]
+      timeout: 20s
+      retries: 10
+      interval: 5s
+      start_period: 10s
+
+  app:
+    build: .
+    container_name: erp-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=MyRootPass123!
+      - DB_NAME=erp_aero
+      - DB_PORT=3306
+      - JWT_SECRET=supersecret_jwt_key
+      - REFRESH_TOKEN_SECRET=supersecret_refresh_key
+      - PORT=3000
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+
+volumes:
+  mysql_data:

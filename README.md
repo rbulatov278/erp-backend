@@ -111,7 +111,7 @@ curl -X POST http://localhost:3000/auth/signin \
 ```bash
 curl -X POST http://localhost:3000/file/upload \
   -H "Authorization: Bearer <accessToken>" \
-  -F "file=@test.txt"
+  -F "file=@"путь/до/файла/файл.txt""
 ```
 
 ### Список файлов

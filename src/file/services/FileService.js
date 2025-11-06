@@ -39,7 +39,7 @@ class FileService {
     return {
       files: rows,
       total: count,
-      page: Math.floor(offset / limit) + 1,
+      page: pageNum,
       totalPages: Math.ceil(count / limit),
     };
   }
